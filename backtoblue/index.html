@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Back to Blue — Gediz Deltası İnteraktif Deneyim</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo">
+                <span class="pulse-dot"></span> Back to Blue
+            </a>
+            <nav class="nav-links">
+                <a href="#harita">İnteraktif Harita</a>
+                <a href="#karsilastirma">Dönüşüm Simülatörü</a>
+                <a href="#zaman-tuneli">Zaman Tüneli</a>
+                <a href="#etki">Etki & Veri</a>
+            </nav>
+            <button id="theme-toggle" class="icon-btn" aria-label="Temayı Değiştir">◐</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Bölümü (Dinamik Dalga Arka Planlı) -->
+        <section class="hero section">
+            <div class="hero-glow"></div>
+            <div class="container">
+                <p class="eyebrow">Gediz Deltası • İzmir Körfezi</p>
+                <h1 class="hero-title">Maviye dönüş,<br>veriyi görmekle başlar.</h1>
+                <p class="hero-subtitle">
+                    Çiğli, Foça, Menemen ve Karşıyaka hattındaki deniz ve endüstriyel kirliliği keşfedin, karşılaştırın ve deneyimleyin.
+                </p>
+                <div class="hero-actions">
+                    <a href="#harita" class="btn btn-primary">Haritayı Keşfet</a>
+                    <a href="#karsilastirma" class="btn btn-secondary">Dönüşümü Karşılaştır</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1. Etkileşimli Bölge Haritası & Canlı Veri Paneli -->
+        <section id="harita" class="section">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Etkileşimli Kıyı Hattı</h2>
+                    <p>Harita üzerindeki noktalara tıklayarak kirlilik akışını ve bölgesel göstergeleri inceleyin.</p>
+                </div>
+
+                <div class="interactive-map-layout">
+                    <!-- Özel Vektörel İzmir Körfezi & Gediz Deltası Haritası -->
+                    <div class="card map-container">
+                        <svg viewBox="0 0 500 420" class="delta-svg" aria-label="Gediz Deltası Etkileşimli Haritası">
+                            <!-- Deniz Arka Planı -->
+                            <rect width="500" height="420" rx="16" class="svg-sea" />
+                            
+                            <!-- Kıyı Şeridi Silüeti -->
+                            <path d="M 160,0 L 500,0 L 500,420 L 210,420 C 200,360 280,340 330,330 C 370,320 350,270 280,260 C 210,250 180,210 210,160 C 230,120 150,90 140,40 Z" class="svg-land" />
+                            
+                            <!-- Gediz Nehri Yatağı -->
+                            <path d="M 500,135 Q 380,145 310,165 T 215,195" fill="none" class="svg-river" stroke-width="5" stroke-linecap="round" />
+
+                            <!-- Akıntı & Taşınım Hatları (Animasyonlu) -->
+                            <path d="M 215,195 Q 190,240 240,295" fill="none" class="flow-line" stroke-width="2.5" stroke-dasharray="6 6" />
+                            <path d="M 215,195 Q 140,140 125,65" fill="none" class="flow-line" stroke-width="2.5" stroke-dasharray="6 6" />
+
+                            <!-- Tıklanabilir Bölge Noktaları -->
+                            <!-- Foça -->
+                            <g class="map-pin" data-region="foca" transform="translate(130, 60)">
+                                <circle r="22" class="pin-pulse" />
+                                <circle r="9" class="pin-core" />
+                                <text x="-15" y="-16" class="pin-label">Foça</text>
+                            </g>
+
+                            <!-- Menemen -->
+                            <g class="map-pin" data-region="menemen" transform="translate(335, 155)">
+                                <circle r="22" class="pin-pulse" />
+                                <circle r="9" class="pin-core" />
+                                <text x="-28" y="-16" class="pin-label">Menemen</text>
+                            </g>
+
+                            <!-- Çiğli -->
+                            <g class="map-pin active" data-region="cigli" transform="translate(220, 210)">
+                                <circle r="22" class="pin-pulse" />
+                                <circle r="9" class="pin-core" />
+                                <text x="-52" y="5" class="pin-label">Çiğli</text>
+                            </g>
+
+                            <!-- Karşıyaka -->
+                            <g class="map-pin" data-region="karsiyaka" transform="translate(295, 295)">
+                                <circle r="22" class="pin-pulse" />
+                                <circle r="9" class="pin-core" />
+                                <text x="16" y="5" class="pin-label">Karşıyaka</text>
+                            </g>
+                        </svg>
+                        <div class="map-legend">
+                            <span><i class="dot-blue"></i> Su Akışı</span>
+                            <span><i class="dot-orange"></i> Aktif Bölge</span>
+                        </div>
+                    </div>
+
+                    <!-- Sağ Taraf Canlı Veri Kartı -->
+                    <div class="card map-detail-card">
+                        <span id="map-badge" class="status-pill warning">Yüksek Hassasiyet</span>
+                        <h3 id="map-title">Çiğli Lagün ve Sulak Alanı</h3>
+                        <p id="map-desc" class="detail-lead">
+                            Tatlı ve tuzlu suyun buluştuğu delta kalbi; endüstriyel ve kentsel deşarj baskısı altında.
+                        </p>
+
+                        <div class="stat-rows">
+                            <div class="stat-box">
+                                <div class="stat-top">
+                                    <span>Kirlilik Baskı Endeksi</span>
+                                    <strong id="stat-pressure">%84</strong>
+                                </div>
+                                <div class="progress-track">
+                                    <div id="bar-pressure" class="progress-fill" style="width: 84%;"></div>
+                                </div>
+                            </div>
+
+                            <div class="stat-box">
+                                <div class="stat-top">
+                                    <span>Çözünmüş Oksijen Sağlığı</span>
+                                    <strong id="stat-oxygen">%32</strong>
+                                </div>
+                                <div class="progress-track">
+                                    <div id="bar-oxygen" class="progress-fill teal" style="width: 32%;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="highlight-box">
+                            <span class="highlight-label">Öne Çıkan Ekolojik Etki</span>
+                            <strong id="stat-impact">290+ Kuş Türü & Lagün Beslenme Alanı</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. İnteraktif Önce / Şimdi Karşılaştırma Kaydırıcısı -->
+        <section id="karsilastirma" class="section">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Ekosistem Dönüşüm Simülatörü</h2>
+                    <p>Kaydırıcıyı sağa ve sola sürükleyerek kirlilik yükünün kıyı ekosistemi üzerindeki etkisini karşılaştırın.</p>
+                </div>
+
+                <div class="card slider-wrapper">
+                    <div class="comparison-stage" id="comparison-stage">
+                        <!-- Sağ Katman: Mevcut Baskı Altındaki Durum -->
+                        <div class="stage-layer layer-after">
+                            <div class="stage-content right-align">
+                                <span class="stage-tag tag-warn">Endüstriyel & Kentsel Baskı</span>
+                                <h3>Bulanık Su & Alg Yoğunluğu</h3>
+                                <ul class="stage-list">
+                                    <li>Düşük çözünmüş oksijen</li>
+                                    <li>Ağır metal ve tortu birikimi</li>
+                                    <li>Daralan kıyı yaşam alanları</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Sol Katman: Sağlıklı Mavi Ekosistem (Clip ile kesilir) -->
+                        <div class="stage-layer layer-before" id="layer-before">
+                            <div class="stage-content left-align">
+                                <span class="stage-tag tag-blue">Hedeflenen: Back to Blue</span>
+                                <h3>Dengeli & Berrak Delta</h3>
+                                <ul class="stage-list">
+                                    <li>Yüksek oksijen sirkülasyonu</li>
+                                    <li>Sağlıklı deniz çayırları</li>
+                                    <li>Sürdürülebilir kıyı balıkçılığı</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Sürüklenebilir Ayırıcı Çizgi -->
+                        <div class="slider-divider" id="slider-divider" style="left: 50%;">
+                            <div class="slider-handle">⇄</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Etkileşimli Zaman Tüneli -->
+        <section id="zaman-tuneli" class="section">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Deltanın Zaman Tüneli</h2>
+                    <p>Yıllara dokunarak Gediz Deltası ve körfez hattındaki değişim kırılımlarını inceleyin.</p>
+                </div>
+
+                <div class="timeline-tabs" role="tablist">
+                    <button class="time-tab active" data-year="1960">1960'lar</button>
+                    <button class="time-tab" data-year="1990">1990'lar</button>
+                    <button class="time-tab" data-year="2010">2010'lar</button>
+                    <button class="time-tab" data-year="2026">2026</button>
+                </div>
+
+                <div class="card timeline-display">
+                    <div class="timeline-year-badge" id="tl-year">1960'lar</div>
+                    <h3 id="tl-title">Doğal Nehir Rejimi ve Geniş Sulak Alanlar</h3>
+                    <p id="tl-desc">
+                        Gediz Nehri'nin doğal taşkın döngüsü deltayı beslerken, kıyı şeridi zengin deniz çayırları ve berrak sularla çevriliydi.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Sayılarla Back to Blue (Canlı Sayaç Kartları) -->
+        <section id="etki" class="section">
+            <div class="container">
+                <div class="kpi-grid">
+                    <div class="card kpi-card">
+                        <span class="kpi-num">4</span>
+                        <span class="kpi-title">Kıyı Yerleşimi</span>
+                        <p>Çiğli, Foça, Menemen, Karşıyaka</p>
+                    </div>
+                    <div class="card kpi-card">
+                        <span class="kpi-num">40.000</span>
+                        <span class="kpi-title">Hektar Alan</span>
+                        <p>Akdeniz'in en büyük sulak alanlarından biri</p>
+                    </div>
+                    <div class="card kpi-card">
+                        <span class="kpi-num">290+</span>
+                        <span class="kpi-title">Kuş Türü</span>
+                        <p>Kirlilikten doğrudan etkilenen biyoçeşitlilik</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>Back to Blue — Gediz Deltası Çevre İletişimi Projesi • İzmir, 2026</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
