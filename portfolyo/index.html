@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İlayda Tan — Dijital İletişim & Tasarım Portfolyosu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Üst Navigasyon (Apple HIG Translucent Navigation Bar) -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo">İlayda Tan</a>
+            <nav class="nav-links">
+                <a href="#hakkimda">Hakkımda</a>
+                <a href="#projeler">Projeler</a>
+                <a href="#yetkinlikler">Yetkinlikler</a>
+                <a href="#iletisim">İletişim</a>
+            </nav>
+            <button id="theme-toggle" class="icon-btn" aria-label="Temayı Değiştir" title="Koyu / Açık Tema">
+                <span class="theme-icon">◐</span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Bölümü -->
+        <section id="hakkimda" class="hero section">
+            <div class="container">
+                <span class="badge">Yeni Medya ve İletişim</span>
+                <h1 class="hero-title">Strateji, tasarım ve dijital hikaye anlatıcılığı.</h1>
+                <p class="hero-subtitle">
+                    Kurumsal iletişim, marka kimliği tasarımı, SEO/GEO odaklı içerik stratejileri ve kullanıcı deneyimi üzerine çalışan dijital iletişimci.
+                </p>
+                <div class="hero-actions">
+                    <a href="#projeler" class="btn btn-primary">Çalışmaları İncele</a>
+                    <a href="#iletisim" class="btn btn-secondary">İletişime Geç</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seçili Projeler (Bento Grid & HIG Cards) -->
+        <section id="projeler" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Seçili Projeler</h2>
+                    <p>Akademik araştırmalar, kurumsal marka çalışmaları ve arayüz tasarımları.</p>
+                </div>
+
+                <!-- Kategori Filtresi (Segmented Control) -->
+                <div class="segmented-control" role="tablist">
+                    <button class="segment active" data-filter="all">Tümü</button>
+                    <button class="segment" data-filter="strategy">İletişim & Strateji</button>
+                    <button class="segment" data-filter="design">Marka & Tasarım</button>
+                    <button class="segment" data-filter="web">Web & UX</button>
+                </div>
+
+                <div class="project-grid">
+                    <!-- Proje Kartı 1 -->
+                    <article class="card project-card" data-category="strategy" data-project="gediz">
+                        <div class="card-tag">Bitirme Projesi • Veri İletişimi</div>
+                        <h3>Gediz Deltası Çevre İletişimi</h3>
+                        <p>Çiğli, Foça, Menemen ve Karşıyaka hattındaki topluluklar için bilimsel veri görselleştirme ve katılımcı gözlem platformu.</p>
+                        <button class="card-link">Detayları Gör &rarr;</button>
+                    </article>
+
+                    <!-- Proje Kartı 2 -->
+                    <article class="card project-card" data-category="design" data-project="karacadan">
+                        <div class="card-tag">Kurumsal Kimlik & SEO/GEO</div>
+                        <h3>Karacadan Danışmanlık</h3>
+                        <p>Bilişim ve mühendislik odağında vektörel marka kimliği tasarımı ile arama ve yapay zeka motorlarına uyumlu içerik mimarisi.</p>
+                        <button class="card-link">Detayları Gör &rarr;</button>
+                    </article>
+
+                    <!-- Proje Kartı 3 -->
+                    <article class="card project-card" data-category="web" data-project="framer">
+                        <div class="card-tag">Etkileşimli Web & Arayüz</div>
+                        <h3>Kültürel & Turistik Rotalar</h3>
+                        <p>Dinamik ülke ve şehir filtreleme sistemine sahip, akıcı mikro etkileşimlerle kurgulanmış etkileşimli web deneyimi.</p>
+                        <button class="card-link">Detayları Gör &rarr;</button>
+                    </article>
+
+                    <!-- Proje Kartı 4 -->
+                    <article class="card project-card" data-category="strategy" data-project="imc">
+                        <div class="card-tag">Bütünleşik Pazarlama</div>
+                        <h3>Mobil Uygulama Lansman Kampanyası</h3>
+                        <p>Kullanıcı araştırmaları ve prototip testleri üzerine inşa edilmiş 360 derece dijital pazarlama ve büyüme stratejisi.</p>
+                        <button class="card-link">Detayları Gör &rarr;</button>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Yetkinlikler (Grouped Inset List Stili) -->
+        <section id="yetkinlikler" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Yetkinlikler & Araçlar</h2>
+                </div>
+                <div class="skills-grid">
+                    <div class="card skill-group">
+                        <h3>Tasarım & Prototipleme</h3>
+                        <ul>
+                            <li>Figma (UI/UX, Vektör Tasarım)</li>
+                            <li>Framer (Etkileşimli Web)</li>
+                            <li>Canva & Kurumsal Kimlik</li>
+                            <li>Video Kurgu & Altyazı Lokalizasyonu</li>
+                        </ul>
+                    </div>
+                    <div class="card skill-group">
+                        <h3>İletişim & Strateji</h3>
+                        <ul>
+                            <li>SEO & GEO İçerik Optimizasyonu</li>
+                            <li>Kurumsal İletişim & Marka Yönetimi</li>
+                            <li>Medya Çerçeveleme & İçerik Analizi</li>
+                            <li>Multimedya Habercilik</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- İletişim -->
+        <section id="iletisim" class="section">
+            <div class="container">
+                <div class="card contact-card">
+                    <h2>Birlikte Çalışalım</h2>
+                    <p>Kurumsal iletişim, dijital strateji veya tasarım projeleri için bana ulaşabilirsiniz.</p>
+                    <div class="contact-links">
+                        <a href="mailto:ornek@email.com" class="btn btn-primary">E-posta Gönder</a>
+                        <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">LinkedIn</a>
+                        <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">GitHub</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 İlayda Tan. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+
+    <!-- Apple HIG Sheet / Modal Yapısı -->
+    <div id="project-modal" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-sheet" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <span id="modal-tag" class="badge">Kategori</span>
+                <button id="modal-close" class="close-btn" aria-label="Kapat">✕</button>
+            </div>
+            <h3 id="modal-title">Proje Başlığı</h3>
+            <p id="modal-desc">Proje açıklaması buraya gelecek.</p>
+            <div class="modal-meta">
+                <strong>Kullanılan Araçlar & Yöntemler:</strong>
+                <p id="modal-tools"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
