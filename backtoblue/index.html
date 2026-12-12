@@ -1,244 +1,505 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="light">
+<html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Back to Blue — Gediz Deltası İnteraktif Deneyim</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Back to Blue: Gediz Deltası ve İzmir Körfezi için bilimsel veri şeffaflığı, ekolojik farkındalık ve çok paydaşlı diyalog platformu.">
+  <meta name="theme-color" content="#030b17">
+  <title>Back to Blue — Gediz Deltası &amp; İzmir Körfezi</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="./style.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+  <script src="./script.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">İçeriğe geç</a>
 
-    <header class="navbar">
-        <div class="nav-container">
-            <a href="#" class="nav-logo">
-                <span class="pulse-dot"></span> Back to Blue
-            </a>
-            <nav class="nav-links">
-                <a href="#harita">İnteraktif Harita</a>
-                <a href="#karsilastirma">Dönüşüm Simülatörü</a>
-                <a href="#zaman-tuneli">Zaman Tüneli</a>
-                <a href="#etki">Etki & Veri</a>
-            </nav>
-            <button id="theme-toggle" class="icon-btn" aria-label="Temayı Değiştir">◐</button>
+  <div class="scroll-water-bar" id="scrollWaterBar" aria-hidden="true"></div>
+
+  <!-- Yüzen Cam Gezinme Çubuğu -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Back to Blue Ana Sayfa">
+        <span class="logo-plate" aria-hidden="true">
+          <svg class="b2b-emblem" viewBox="0 0 120 120" width="28" height="28" fill="none">
+            <path d="M56 12 C32 40 20 60 20 79 C20 92 29 101 44 103 L44 94 C34 92 29 86 29 78 C29 63 40 46 56 24 Z" fill="#0d3b66"></path>
+            <path d="M56 12 C71 29 81 44 86 58 L78 61 C74 48 66 35 56 24 Z" fill="#29b6f6"></path>
+            <path d="M30 81 L30 65 L37 65 L39 50 L44 50 L46 65 L54 58 L54 65 L62 58 L62 65 L70 58 L70 81 Z" fill="#082442"></path>
+            <path d="M41 47 C39 42 43 38 49 39 C52 34 59 34 62 38 C67 36 72 40 71 45 C69 49 64 49 60 47 C56 50 48 50 45 47 Z" fill="#082442"></path>
+            <path d="M94 54 C78 54 67 66 67 82 C78 82 94 71 94 54 Z" fill="#38bdf8"></path>
+            <path d="M24 89 C42 82 62 93 88 82 C79 94 55 98 24 93 Z" fill="#7dd3fc"></path>
+            <path d="M27 99 C50 107 79 102 97 86 C91 104 61 112 27 104 Z" fill="#0077ff"></path>
+            <path d="M82 23 C96 28 104 40 105 54 L111 54 L102 66 L93 54 L98 54 C97 42 91 33 80 30 Z" fill="#22d3ee"></path>
+          </svg>
+        </span>
+        <span class="brand-text">Back to <strong>Blue</strong></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Ana menü">
+        <a href="#vizyon">Maviye Dönüş</a>
+        <a href="#harita">İnteraktif Harita</a>
+        <a href="#bilgi-testi">Bilgi Testi</a>
+        <a href="#strateji">Kampanya</a>
+        <a href="#haberler">Haberler</a>
+        <a href="#paydaslar">Paydaşlar</a>
+        <a href="#anket">Araştırma (n=384)</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#anket" class="btn btn-glow btn-sm desktop-only">Anket Bulguları</a>
+        <button
+          type="button"
+          class="menu-btn"
+          id="menuToggle"
+          aria-label="Menüyü aç veya kapat"
+          aria-expanded="false"
+          aria-controls="mobileNav"
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobil menü" hidden>
+      <a href="#vizyon">Maviye Dönüş</a>
+      <a href="#harita">İnteraktif Harita</a>
+      <a href="#bilgi-testi">Bilgi Testi</a>
+      <a href="#strateji">Kampanya</a>
+      <a href="#haberler">Haberler</a>
+      <a href="#paydaslar">Paydaşlar</a>
+      <a href="#anket" class="btn btn-glow">Anket Bulguları</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- Etkileşimli Su & Dalga Hero Bölümü -->
+    <section class="hero" id="top">
+      <canvas id="oceanCanvas" class="ocean-canvas" aria-hidden="true"></canvas>
+      <div class="hero-caustics" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <div class="hero-brand-lockup reveal">
+          <div class="hero-logo-plate" aria-hidden="true">
+            <svg class="b2b-emblem" viewBox="0 0 120 120" width="46" height="46" fill="none">
+              <path d="M56 12 C32 40 20 60 20 79 C20 92 29 101 44 103 L44 94 C34 92 29 86 29 78 C29 63 40 46 56 24 Z" fill="#0d3b66"></path>
+              <path d="M56 12 C71 29 81 44 86 58 L78 61 C74 48 66 35 56 24 Z" fill="#29b6f6"></path>
+              <path d="M30 81 L30 65 L37 65 L39 50 L44 50 L46 65 L54 58 L54 65 L62 58 L62 65 L70 58 L70 81 Z" fill="#082442"></path>
+              <path d="M41 47 C39 42 43 38 49 39 C52 34 59 34 62 38 C67 36 72 40 71 45 C69 49 64 49 60 47 C56 50 48 50 45 47 Z" fill="#082442"></path>
+              <path d="M94 54 C78 54 67 66 67 82 C78 82 94 71 94 54 Z" fill="#38bdf8"></path>
+              <path d="M24 89 C42 82 62 93 88 82 C79 94 55 98 24 93 Z" fill="#7dd3fc"></path>
+              <path d="M27 99 C50 107 79 102 97 86 C91 104 61 112 27 104 Z" fill="#0077ff"></path>
+              <path d="M82 23 C96 28 104 40 105 54 L111 54 L102 66 L93 54 L98 54 C97 42 91 33 80 30 Z" fill="#22d3ee"></path>
+            </svg>
+          </div>
+          <div class="hero-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>İzmir Kent Konseyi İş Birliğiyle · Gediz Deltası</span>
+          </div>
         </div>
-    </header>
 
-    <main>
-        <!-- Hero Bölümü (Dinamik Dalga Arka Planlı) -->
-        <section class="hero section">
-            <div class="hero-glow"></div>
-            <div class="container">
-                <p class="eyebrow">Gediz Deltası • İzmir Körfezi</p>
-                <h1 class="hero-title">Maviye dönüş,<br>veriyi görmekle başlar.</h1>
-                <p class="hero-subtitle">
-                    Çiğli, Foça, Menemen ve Karşıyaka hattındaki deniz ve endüstriyel kirliliği keşfedin, karşılaştırın ve deneyimleyin.
-                </p>
-                <div class="hero-actions">
-                    <a href="#harita" class="btn btn-primary">Haritayı Keşfet</a>
-                    <a href="#karsilastirma" class="btn btn-secondary">Dönüşümü Karşılaştır</a>
-                </div>
-            </div>
-        </section>
+        <h1 class="hero-title reveal">
+          İzmir Körfezi için<br>
+          <span class="liquid-text">maviye dönüş.</span>
+        </h1>
 
-        <!-- 1. Etkileşimli Bölge Haritası & Canlı Veri Paneli -->
-        <section id="harita" class="section">
-            <div class="container">
-                <div class="section-head">
-                    <h2>Etkileşimli Kıyı Hattı</h2>
-                    <p>Harita üzerindeki noktalara tıklayarak kirlilik akışını ve bölgesel göstergeleri inceleyin.</p>
-                </div>
+        <p class="hero-lead reveal">
+          Gediz Deltası ve İzmir Körfezi’nin çok boyutlu ekolojik dinamiklerini bilimsel verilerle görünür kılıyor; İzmir’in 2050 vizyonu doğrultusunda yapıcı farkındalık ve çok paydaşlı diyalogla hareket ediyoruz.
+        </p>
 
-                <div class="interactive-map-layout">
-                    <!-- Özel Vektörel İzmir Körfezi & Gediz Deltası Haritası -->
-                    <div class="card map-container">
-                        <svg viewBox="0 0 500 420" class="delta-svg" aria-label="Gediz Deltası Etkileşimli Haritası">
-                            <!-- Deniz Arka Planı -->
-                            <rect width="500" height="420" rx="16" class="svg-sea" />
-                            
-                            <!-- Kıyı Şeridi Silüeti -->
-                            <path d="M 160,0 L 500,0 L 500,420 L 210,420 C 200,360 280,340 330,330 C 370,320 350,270 280,260 C 210,250 180,210 210,160 C 230,120 150,90 140,40 Z" class="svg-land" />
-                            
-                            <!-- Gediz Nehri Yatağı -->
-                            <path d="M 500,135 Q 380,145 310,165 T 215,195" fill="none" class="svg-river" stroke-width="5" stroke-linecap="round" />
-
-                            <!-- Akıntı & Taşınım Hatları (Animasyonlu) -->
-                            <path d="M 215,195 Q 190,240 240,295" fill="none" class="flow-line" stroke-width="2.5" stroke-dasharray="6 6" />
-                            <path d="M 215,195 Q 140,140 125,65" fill="none" class="flow-line" stroke-width="2.5" stroke-dasharray="6 6" />
-
-                            <!-- Tıklanabilir Bölge Noktaları -->
-                            <!-- Foça -->
-                            <g class="map-pin" data-region="foca" transform="translate(130, 60)">
-                                <circle r="22" class="pin-pulse" />
-                                <circle r="9" class="pin-core" />
-                                <text x="-15" y="-16" class="pin-label">Foça</text>
-                            </g>
-
-                            <!-- Menemen -->
-                            <g class="map-pin" data-region="menemen" transform="translate(335, 155)">
-                                <circle r="22" class="pin-pulse" />
-                                <circle r="9" class="pin-core" />
-                                <text x="-28" y="-16" class="pin-label">Menemen</text>
-                            </g>
-
-                            <!-- Çiğli -->
-                            <g class="map-pin active" data-region="cigli" transform="translate(220, 210)">
-                                <circle r="22" class="pin-pulse" />
-                                <circle r="9" class="pin-core" />
-                                <text x="-52" y="5" class="pin-label">Çiğli</text>
-                            </g>
-
-                            <!-- Karşıyaka -->
-                            <g class="map-pin" data-region="karsiyaka" transform="translate(295, 295)">
-                                <circle r="22" class="pin-pulse" />
-                                <circle r="9" class="pin-core" />
-                                <text x="16" y="5" class="pin-label">Karşıyaka</text>
-                            </g>
-                        </svg>
-                        <div class="map-legend">
-                            <span><i class="dot-blue"></i> Su Akışı</span>
-                            <span><i class="dot-orange"></i> Aktif Bölge</span>
-                        </div>
-                    </div>
-
-                    <!-- Sağ Taraf Canlı Veri Kartı -->
-                    <div class="card map-detail-card">
-                        <span id="map-badge" class="status-pill warning">Yüksek Hassasiyet</span>
-                        <h3 id="map-title">Çiğli Lagün ve Sulak Alanı</h3>
-                        <p id="map-desc" class="detail-lead">
-                            Tatlı ve tuzlu suyun buluştuğu delta kalbi; endüstriyel ve kentsel deşarj baskısı altında.
-                        </p>
-
-                        <div class="stat-rows">
-                            <div class="stat-box">
-                                <div class="stat-top">
-                                    <span>Kirlilik Baskı Endeksi</span>
-                                    <strong id="stat-pressure">%84</strong>
-                                </div>
-                                <div class="progress-track">
-                                    <div id="bar-pressure" class="progress-fill" style="width: 84%;"></div>
-                                </div>
-                            </div>
-
-                            <div class="stat-box">
-                                <div class="stat-top">
-                                    <span>Çözünmüş Oksijen Sağlığı</span>
-                                    <strong id="stat-oxygen">%32</strong>
-                                </div>
-                                <div class="progress-track">
-                                    <div id="bar-oxygen" class="progress-fill teal" style="width: 32%;"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="highlight-box">
-                            <span class="highlight-label">Öne Çıkan Ekolojik Etki</span>
-                            <strong id="stat-impact">290+ Kuş Türü & Lagün Beslenme Alanı</strong>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. İnteraktif Önce / Şimdi Karşılaştırma Kaydırıcısı -->
-        <section id="karsilastirma" class="section">
-            <div class="container">
-                <div class="section-head">
-                    <h2>Ekosistem Dönüşüm Simülatörü</h2>
-                    <p>Kaydırıcıyı sağa ve sola sürükleyerek kirlilik yükünün kıyı ekosistemi üzerindeki etkisini karşılaştırın.</p>
-                </div>
-
-                <div class="card slider-wrapper">
-                    <div class="comparison-stage" id="comparison-stage">
-                        <!-- Sağ Katman: Mevcut Baskı Altındaki Durum -->
-                        <div class="stage-layer layer-after">
-                            <div class="stage-content right-align">
-                                <span class="stage-tag tag-warn">Endüstriyel & Kentsel Baskı</span>
-                                <h3>Bulanık Su & Alg Yoğunluğu</h3>
-                                <ul class="stage-list">
-                                    <li>Düşük çözünmüş oksijen</li>
-                                    <li>Ağır metal ve tortu birikimi</li>
-                                    <li>Daralan kıyı yaşam alanları</li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <!-- Sol Katman: Sağlıklı Mavi Ekosistem (Clip ile kesilir) -->
-                        <div class="stage-layer layer-before" id="layer-before">
-                            <div class="stage-content left-align">
-                                <span class="stage-tag tag-blue">Hedeflenen: Back to Blue</span>
-                                <h3>Dengeli & Berrak Delta</h3>
-                                <ul class="stage-list">
-                                    <li>Yüksek oksijen sirkülasyonu</li>
-                                    <li>Sağlıklı deniz çayırları</li>
-                                    <li>Sürdürülebilir kıyı balıkçılığı</li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <!-- Sürüklenebilir Ayırıcı Çizgi -->
-                        <div class="slider-divider" id="slider-divider" style="left: 50%;">
-                            <div class="slider-handle">⇄</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. Etkileşimli Zaman Tüneli -->
-        <section id="zaman-tuneli" class="section">
-            <div class="container">
-                <div class="section-head">
-                    <h2>Deltanın Zaman Tüneli</h2>
-                    <p>Yıllara dokunarak Gediz Deltası ve körfez hattındaki değişim kırılımlarını inceleyin.</p>
-                </div>
-
-                <div class="timeline-tabs" role="tablist">
-                    <button class="time-tab active" data-year="1960">1960'lar</button>
-                    <button class="time-tab" data-year="1990">1990'lar</button>
-                    <button class="time-tab" data-year="2010">2010'lar</button>
-                    <button class="time-tab" data-year="2026">2026</button>
-                </div>
-
-                <div class="card timeline-display">
-                    <div class="timeline-year-badge" id="tl-year">1960'lar</div>
-                    <h3 id="tl-title">Doğal Nehir Rejimi ve Geniş Sulak Alanlar</h3>
-                    <p id="tl-desc">
-                        Gediz Nehri'nin doğal taşkın döngüsü deltayı beslerken, kıyı şeridi zengin deniz çayırları ve berrak sularla çevriliydi.
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        <!-- 4. Sayılarla Back to Blue (Canlı Sayaç Kartları) -->
-        <section id="etki" class="section">
-            <div class="container">
-                <div class="kpi-grid">
-                    <div class="card kpi-card">
-                        <span class="kpi-num">4</span>
-                        <span class="kpi-title">Kıyı Yerleşimi</span>
-                        <p>Çiğli, Foça, Menemen, Karşıyaka</p>
-                    </div>
-                    <div class="card kpi-card">
-                        <span class="kpi-num">40.000</span>
-                        <span class="kpi-title">Hektar Alan</span>
-                        <p>Akdeniz'in en büyük sulak alanlarından biri</p>
-                    </div>
-                    <div class="card kpi-card">
-                        <span class="kpi-num">290+</span>
-                        <span class="kpi-title">Kuş Türü</span>
-                        <p>Kirlilikten doğrudan etkilenen biyoçeşitlilik</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="footer">
-        <div class="container">
-            <p>Back to Blue — Gediz Deltası Çevre İletişimi Projesi • İzmir, 2026</p>
+        <div class="hero-cta reveal">
+          <a href="#harita" class="btn btn-glow">
+            <span>İnteraktif Haritayı Keşfet</span>
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 10h10M11 6l4 4-4 4"></path>
+            </svg>
+          </a>
+          <a href="#anket" class="btn btn-glass">417 Katılımcılı Anket Bulguları</a>
         </div>
-    </footer>
 
-    <script src="script.js"></script>
+        <p class="interaction-hint reveal" aria-hidden="true">
+          Suyu dalgalandırmak için ekranda imlecinizi gezdirin veya tıklayın
+        </p>
+      </div>
+
+      <div class="wave-divider" aria-hidden="true">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+          <path class="wave-back" d="M0,48 C280,110 560,0 880,62 C1140,112 1320,38 1440,56 L1440,120 L0,120 Z"></path>
+          <path class="wave-front" d="M0,74 C340,16 680,118 1060,54 C1240,24 1360,64 1440,78 L1440,120 L0,120 Z"></path>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Etkileşimli "Maviye Dönüş" Deneyimi (Aşağıdan Yukarı Dikey Butonlu) -->
+    <section class="section" id="vizyon">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">İnteraktif Deneyim</span>
+          <h2 class="section-title">Kirlilikten maviye: Değişimi kendin gör.</h2>
+          <p class="section-desc">
+            Sağdaki dikey kontrol çubuğunu aşağıdan yukarıya doğru çekerek havzadaki iyileşme adımlarıyla su kalitesinin ve kıyı ekosisteminin nasıl dönüştüğünü inceleyin.
+          </p>
+        </div>
+
+        <div class="clarity-stage glass-card reveal" id="clarityStage">
+          <div class="clarity-layout">
+            <div class="clarity-viewport" id="clarityViewport">
+              <div class="water-layer water-turbid" aria-hidden="true"></div>
+              <div class="water-layer water-clear water-clear--upward" id="waterClearLayer" aria-hidden="true"></div>
+              <div class="water-shimmer" aria-hidden="true"></div>
+              <div class="water-particles" id="waterParticles" aria-hidden="true"></div>
+
+              <div class="clarity-overlay">
+                <div class="clarity-status">
+                  <span class="status-chip" id="clarityBadge">Mevcut Ekolojik Baskı</span>
+                  <h3 class="clarity-headline" id="clarityHeadline">Havza Yükü ve Kıyısal Koku Algısı</h3>
+                  <p class="clarity-copy" id="clarityCopy">
+                    Gediz Havzası boyunca taşınan çok kaynaklı yükler ve mevsimsel debi değişimleri su berraklığını azaltırken kıyı hattında koku algısını artırıyor.
+                  </p>
+                </div>
+
+                <div class="clarity-metrics">
+                  <div class="mini-metric">
+                    <span class="mini-metric__label">Su Berraklığı</span>
+                    <strong class="mini-metric__val" id="metricClarity">%36</strong>
+                  </div>
+                  <div class="mini-metric">
+                    <span class="mini-metric__label">Koku Baskısı</span>
+                    <strong class="mini-metric__val" id="metricOdor">Yüksek</strong>
+                  </div>
+                  <div class="mini-metric">
+                    <span class="mini-metric__label">Delta Dengesi</span>
+                    <strong class="mini-metric__val" id="metricEco">Hassas</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Aşağıdan Yukarı Dikey Kontrol Butonu -->
+            <div class="clarity-vertical-controls">
+              <span class="v-label v-label--top">2050 Vizyonu ↑</span>
+              <div class="v-slider-wrap">
+                <label class="sr-only" for="claritySlider">Su berraklığı dönüşüm seviyesi (aşağıdan yukarı)</label>
+                <input
+                  type="range"
+                  id="claritySlider"
+                  class="water-slider-vertical"
+                  min="0"
+                  max="100"
+                  value="24"
+                >
+              </div>
+              <span class="v-label v-label--bottom">Mevcut Durum</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gelişmiş İnteraktif İzmir Haritası & 4 İlçe Bilimsel Keşif Merkezi -->
+    <section class="section section-deep" id="harita">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">İnteraktif Saha Haritası · 4 İlçe</span>
+          <h2 class="section-title">Gediz Deltası’ndan Körfez’e tek ekosistem.</h2>
+          <p class="section-desc">
+            Harita üzerindeki katmanları açıp kapatın; Çiğli, Karşıyaka, Menemen ve Foça duraklarına tıklayarak bilimsel verileri, 384 kişilik saha anketi bulgularını ve podcast anlatımlarını inceleyin.
+          </p>
+        </div>
+
+        <div class="map-layout reveal">
+          <div class="map-canvas-card glass-card">
+            <div class="map-header-bar">
+              <span class="map-coords" id="mapCoords">38.4950° K · 26.9410° D</span>
+              <div class="map-mode-switch" role="group" aria-label="Harita görünümü">
+                <button type="button" class="map-mode-btn is-active" data-layer="street">Harita</button>
+                <button type="button" class="map-mode-btn" data-layer="satellite">Uydu</button>
+              </div>
+            </div>
+
+            <!-- Etkileşimli Bilimsel Katman Kontrolleri -->
+            <div class="map-layer-bar" role="group" aria-label="Bilimsel harita katmanları">
+              <button type="button" class="layer-toggle-btn is-active" data-overlay="ecoZone">
+                <span class="layer-dot layer-dot--eco"></span>
+                <span>Ekolojik Koruma Zonu</span>
+              </button>
+              <button type="button" class="layer-toggle-btn is-active" data-overlay="circulation">
+                <span class="layer-dot layer-dot--flow"></span>
+                <span>Akıntı &amp; Sirkülasyon</span>
+              </button>
+              <button type="button" class="layer-toggle-btn is-active" data-overlay="audioStops">
+                <span class="layer-dot layer-dot--audio"></span>
+                <span>Bilimsel Sesli Duraklar</span>
+              </button>
+            </div>
+
+            <div id="izmirRealMap" class="izmir-real-map" role="region" aria-label="Çiğli, Karşıyaka, Menemen ve Foça noktalarını gösteren İzmir haritası"></div>
+
+            <!-- Harita Altı Katman Açıklama Şeridi (Lejant) -->
+            <div class="map-legend-strip">
+              <span><i class="legend-swatch legend-swatch--eco"></i> Ramsar Sulak Alan &amp; Deniz Çayırları</span>
+              <span><i class="legend-swatch legend-swatch--flow"></i> İç–Dış Körfez Su Sirkülasyonu</span>
+              <span><i class="legend-swatch legend-swatch--audio"></i> Bilimsel Podcast Durağı</span>
+            </div>
+          </div>
+
+          <div class="district-panel glass-card">
+            <div class="district-tabs" role="tablist" aria-label="Odak ilçeler">
+              <button type="button" class="district-tab is-active" role="tab" aria-selected="true" data-district="cigli">Çiğli</button>
+              <button type="button" class="district-tab" role="tab" aria-selected="false" data-district="karsiyaka">Karşıyaka</button>
+              <button type="button" class="district-tab" role="tab" aria-selected="false" data-district="menemen">Menemen</button>
+              <button type="button" class="district-tab" role="tab" aria-selected="false" data-district="foca">Foça</button>
+            </div>
+
+            <div class="district-content" id="districtContent" aria-live="polite">
+              <span class="district-tag" id="districtTag"></span>
+              <h3 class="district-title" id="districtTitle"></h3>
+              <p class="district-summary" id="districtSummary"></p>
+
+              <!-- Parametre / Ölçüm Verisi Kutucukları -->
+              <div class="district-metrics-grid" id="districtMetricsGrid"></div>
+
+              <!-- Bilimsel Sesli Durak (Podcast Anlatımı) Kutusu -->
+              <div class="district-audio-card" id="districtAudioCard">
+                <div class="audio-card-top">
+                  <span class="audio-badge" id="audioEpisodeTag">Deltanın Sesleri · Bölüm 01</span>
+                  <span class="audio-duration" id="audioDuration">04:20 · Bilimsel Anlatım</span>
+                </div>
+                <strong class="audio-title" id="audioTitle"></strong>
+                <p class="audio-desc" id="audioDesc"></p>
+                <div class="audio-controls-row">
+                  <button type="button" class="btn btn-glow btn-sm" id="audioPlayBtn">
+                    <span id="audioPlayIcon">▶</span>
+                    <span id="audioPlayLabel">Bilimsel Özeti Dinle</span>
+                  </button>
+                  <div class="audio-progress-track" aria-hidden="true">
+                    <div class="audio-progress-fill" id="audioProgressFill"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="district-box">
+                <h4>Akademik &amp; Havza İzleme Bulguları</h4>
+                <ul class="district-data-list" id="districtDataList"></ul>
+              </div>
+
+              <div class="district-box">
+                <h4>Saha Anketi (n=384) &amp; Topluluk Bulgusu</h4>
+                <p id="districtApproach"></p>
+              </div>
+
+              <div class="district-tags" id="districtPills"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WP4 Etkileşim Modülü: "Körfezini Ne Kadar Tanıyorsun?" Bilgi Testi -->
+    <section class="section" id="bilgi-testi">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Bilimsel Farkındalık Testi</span>
+          <h2 class="section-title">Körfezini ne kadar tanıyorsun?</h2>
+          <p class="section-desc">
+            Anketimizde katılımcıların <strong>%44,5’inin</strong> kirlilik kaynakları hakkında sınırlı bilgiye sahip olduğu görüldü. 4 kısa bilimsel soruyla bilginizi test edin ve dijital <strong>Maviye Dönüş Elçisi</strong> rozetinizi oluşturun.
+          </p>
+        </div>
+
+        <div class="quiz-card glass-card reveal" id="quizContainer">
+          <div class="quiz-progress-header">
+            <span class="quiz-step-label" id="quizStepLabel">Soru 1 / 4</span>
+            <span class="quiz-score-label" id="quizScoreLabel">Doğru: 0</span>
+          </div>
+          <div class="quiz-bar-track" aria-hidden="true">
+            <div class="quiz-bar-fill" id="quizBarFill"></div>
+          </div>
+
+          <div id="quizQuestionBody">
+            <h3 class="quiz-question-title" id="quizQuestionText"></h3>
+            <div class="quiz-options-grid" id="quizOptionsGrid"></div>
+            <div class="quiz-feedback-box" id="quizFeedbackBox" hidden>
+              <p id="quizFeedbackText"></p>
+              <button type="button" class="btn btn-glow btn-sm" id="quizNextBtn">Sonraki Soru →</button>
+            </div>
+          </div>
+
+          <div class="quiz-result-body" id="quizResultBody" hidden>
+            <div class="ambassador-badge">
+              <span class="ambassador-badge__eyebrow">Back to Blue · Dijital Katılım Rozeti</span>
+              <h3 id="ambassadorTitle">Maviye Dönüş Elçisi</h3>
+              <p id="ambassadorSummary"></p>
+              <div class="ambassador-name-form">
+                <label class="sr-only" for="ambassadorNameInput">Rozet üzerindeki adınız</label>
+                <input type="text" id="ambassadorNameInput" placeholder="Adınızı yazın (isteğe bağlı)" maxlength="36">
+                <button type="button" class="btn btn-glass btn-sm" id="applyBadgeNameBtn">Rozete Yaz</button>
+              </div>
+              <strong class="ambassador-display-name" id="ambassadorDisplayName">İzmir Kentlisi</strong>
+            </div>
+            <button type="button" class="btn btn-glass btn-sm" id="quizRestartBtn">Testi Tekrar Çöz</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kampanya Bileşenleri -->
+    <section class="section section-deep" id="strateji">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Proje Mimarisi</span>
+          <h2 class="section-title">Yapıcı, veri temelli ve şeffaf iletişim.</h2>
+          <p class="section-desc">
+            Bilimsel verilere, uzman görüşlerine ve yerel katılım gücüne dayanan dört ana çalışma koluyla ortak çözüm diyaloğunu destekliyoruz.
+          </p>
+        </div>
+
+        <div class="bento-pillars" id="pillarsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Gediz Haberleri — Kutucuk Kutucuk Yana Kaydırmalı Bölüm -->
+    <section class="section" id="haberler">
+      <div class="container">
+        <div class="news-header reveal">
+          <div class="section-head news-head-inner">
+            <span class="eyebrow">Gündem &amp; Saha Notları</span>
+            <h2 class="section-title">Gediz’den güncel veriler ve notlar.</h2>
+            <p class="section-desc">
+              Gediz Deltası, havza izleme çalışmaları ve 384 kişilik saha araştırmamızdan öne çıkan notları yana kaydırarak inceleyin.
+            </p>
+          </div>
+
+          <div class="news-controls" aria-label="Haber kutucuklarını kaydır">
+            <button type="button" class="carousel-btn" id="newsPrevBtn" aria-label="Önceki haber kutucuğu">
+              ←
+            </button>
+            <button type="button" class="carousel-btn" id="newsNextBtn" aria-label="Sonraki haber kutucuğu">
+              →
+            </button>
+          </div>
+        </div>
+
+        <div class="news-track reveal" id="newsTrack" tabindex="0" role="region" aria-label="Gediz haber kutucukları"></div>
+      </div>
+    </section>
+
+    <!-- Paydaş Ağı & İzmir Kent Konseyi Etkinlik Köprüsü -->
+    <section class="section section-deep" id="paydaslar">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Ortaklık &amp; Diyalog</span>
+          <h2 class="section-title">Çözüm için kurumsal iş birliği.</h2>
+          <p class="section-desc">
+            İzmir Kent Konseyi ortaklığıyla ilerleyen kampanyamız, yerel paydaşlar ve kentliler arasında yapıcı bir bilgi köprüsü kurmayı hedefliyor.
+          </p>
+        </div>
+
+        <div class="stakeholder-grid" id="stakeholderGrid"></div>
+
+        <!-- İzmir Kent Konseyi Dijital Köprü / Etkinlik Takvimi -->
+        <div class="council-bridge glass-card reveal">
+          <div class="council-bridge__head">
+            <div>
+              <span class="eyebrow">İzmir Kent Konseyi Dijital Köprüsü</span>
+              <h3>Açık Katılımlı Kent ve Ekoloji Buluşmaları</h3>
+            </div>
+            <p>Kayıt veya üyelik formu doldurmadan Kent Konseyi’nin halka açık çevre panellerini ve kıyı farkındalık etkinliklerini takip edebilirsiniz.</p>
+          </div>
+          <div class="council-events-grid" id="councilEventsGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 400+ Katılımcılı Araştırma Bulguları & Google Forms -->
+    <section class="section" id="anket">
+      <div class="container">
+        <div class="survey-spotlight glass-card reveal">
+          <div class="survey-copy">
+            <span class="eyebrow">Saha Araştırması Bulguları (n = 384)</span>
+            <h2 class="section-title">400 katılımcı hedefi aşıldı.</h2>
+            <p class="section-desc">
+              Onam formunu onaylayan <strong>417 katılımcı</strong> ve eksiksiz tamamlanan <strong>384 anket</strong> ile İzmir Körfezi ve Gediz Deltası’na dair güncel toplumsal algı verilerini topladık. Katılımcıların <strong>%83,9’u</strong> çevresel değişimlerin günlük açık alan kullanımını etkilediğini belirtirken, <strong>%44,5’i</strong> bilimsel kaynaklar hakkında daha fazla şeffaf bilgi talep ediyor.
+            </p>
+
+            <div class="survey-actions">
+              <a
+                href="https://docs.google.com/forms/d/e/1FAIpQLSfhXdjur_628ESdJtoWD8TY5vjHFNelkQIwd8yEqq90uDvbqw/viewform?usp=header"
+                class="btn btn-glow"
+                id="surveyCtaLink"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>Google Forms Anketini İncele</span>
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 13L13 7M8 7h5v5"></path>
+                </svg>
+              </a>
+              <button type="button" class="btn btn-glass" id="refreshCountBtn">Veriyi Güncelle</button>
+              <button type="button" class="btn btn-glass" id="shareLinkBtn">Kampanya Linkini Kopyala</button>
+            </div>
+
+            <p class="survey-sync-note" id="surveySyncNote" aria-live="polite">
+              Veri kaynağı hazırlanıyor...
+            </p>
+          </div>
+
+          <div class="survey-ring-card">
+            <div class="ring-wrap" aria-label="400 kişilik anket katılım hedefi göstergesi">
+              <svg class="progress-ring" viewBox="0 0 160 160">
+                <defs>
+                  <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00d4ff"></stop>
+                    <stop offset="100%" stop-color="#38ef7d"></stop>
+                  </linearGradient>
+                </defs>
+                <circle class="ring-track" cx="80" cy="80" r="66"></circle>
+                <circle class="ring-fill" id="surveyRingFill" cx="80" cy="80" r="66"></circle>
+              </svg>
+              <div class="ring-center">
+                <strong id="surveyRingPercent">%100</strong>
+                <span id="surveyRingNumbers">417 / 400</span>
+              </div>
+            </div>
+            <p class="ring-caption">Onamlı 417 katılımcı (384 tam analiz) ile hedef aşıldı</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="logo-plate" aria-hidden="true">
+          <svg class="b2b-emblem" viewBox="0 0 120 120" width="28" height="28" fill="none">
+            <path d="M56 12 C32 40 20 60 20 79 C20 92 29 101 44 103 L44 94 C34 92 29 86 29 78 C29 63 40 46 56 24 Z" fill="#0d3b66"></path>
+            <path d="M56 12 C71 29 81 44 86 58 L78 61 C74 48 66 35 56 24 Z" fill="#29b6f6"></path>
+            <path d="M30 81 L30 65 L37 65 L39 50 L44 50 L46 65 L54 58 L54 65 L62 58 L62 65 L70 58 L70 81 Z" fill="#082442"></path>
+            <path d="M41 47 C39 42 43 38 49 39 C52 34 59 34 62 38 C67 36 72 40 71 45 C69 49 64 49 60 47 C56 50 48 50 45 47 Z" fill="#082442"></path>
+            <path d="M94 54 C78 54 67 66 67 82 C78 82 94 71 94 54 Z" fill="#38bdf8"></path>
+            <path d="M24 89 C42 82 62 93 88 82 C79 94 55 98 24 93 Z" fill="#7dd3fc"></path>
+            <path d="M27 99 C50 107 79 102 97 86 C91 104 61 112 27 104 Z" fill="#0077ff"></path>
+            <path d="M82 23 C96 28 104 40 105 54 L111 54 L102 66 L93 54 L98 54 C97 42 91 33 80 30 Z" fill="#22d3ee"></path>
+          </svg>
+        </span>
+        <div>
+          <span class="brand-text">Back to <strong>Blue</strong></span>
+          <p class="footer-note">
+            Alara Bayraktar &amp; İlayda Tan · Yaşar Üniversitesi Yeni Medya ve İletişim Bölümü Bitirme Projesi · İzmir Kent Konseyi İş Birliğiyle
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <a href="#" id="footerInstagram" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="#" id="footerLinkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <button type="button" class="footer-email-btn" id="footerEmailBtn">E-posta Kopyala</button>
+        <a href="#top" class="back-top">Yukarı ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
